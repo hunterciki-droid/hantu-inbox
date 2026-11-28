@@ -1,0 +1,4 @@
+# Core needs nothing. Live Gmail mode only:
+google-api-python-client>=2.0
+google-auth-oauthlib>=1.0
+PySocks

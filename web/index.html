@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HantuInbox — kotak surat berantu buat hunter</title>
+<style>
+  :root { --bg:#0d0b1e; --card:#1a1633; --text:#f2efff; --muted:#a99fd6;
+          --green:#3ddc97; --red:#ff6b6b; --amber:#ffc53d; --blue:#6bcBff; --violet:#b388ff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:system-ui, sans-serif; padding:24px 16px 48px; }
+  .wrap { max-width:720px; margin:0 auto; }
+  header { text-align:center; margin-bottom:24px; }
+  .ghost { width:90px; height:100px; margin:0 auto 8px; background:#f2efff; border-radius:45px 45px 0 0; position:relative; animation:float 3s ease-in-out infinite; }
+  .ghost::before, .ghost::after { content:""; position:absolute; top:34px; width:14px; height:18px; background:#0d0b1e; border-radius:50%; }
+  .ghost::before { left:22px; } .ghost::after { right:22px; }
+  .ghost .mouth { position:absolute; top:58px; left:38px; width:14px; height:10px; background:#0d0b1e; border-radius:0 0 10px 10px; }
+  .ghost .hem { position:absolute; bottom:-12px; left:0; right:0; height:14px; background:#f2efff;
+    clip-path:polygon(0 0, 12.5% 100%, 25% 0, 37.5% 100%, 50% 0, 62.5% 100%, 75% 0, 87.5% 100%, 100% 0); }
+  @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+  h1 { font-size:28px; } p.sub { color:var(--muted); margin-top:6px; }
+  .stats { display:flex; gap:10px; margin:20px 0; flex-wrap:wrap; }
+  .stat { flex:1; min-width:120px; background:var(--card); border-radius:12px; padding:12px; text-align:center; }
+  .stat b { font-size:22px; display:block; } .stat span { color:var(--muted); font-size:13px; }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .card .top { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .card h2 { font-size:16px; } .card .from { color:var(--muted); font-size:13px; margin-top:4px; }
+  .badge { font-size:12px; font-weight:700; padding:4px 10px; border-radius:20px; white-space:nowrap; }
+  .ack { background:#22304d; color:var(--blue); } .duplicate { background:#3d2230; color:var(--red); }
+  .reward { background:#1d3a2a; color:var(--green); } .kyc_request { background:#3d3413; color:var(--amber); }
+  .accepted { background:#1d3a2a; color:var(--green); } .needs_info { background:#3d3413; color:var(--amber); }
+  .rejected { background:#3d2230; color:var(--red); } .marketing { background:#2a2a3d; color:var(--muted); }
+  .unknown { background:#2a2a3d; color:var(--violet); }
+  .meta { font-size:13px; color:var(--muted); margin-top:10px; line-height:1.6; }
+  .meta b { color:var(--text); }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="ghost"><div class="mouth"></div><div class="hem"></div></div>
+    <h1>HantuInbox</h1>
+    <p class="sub">Kotak surat berantu buat bug bounty hunter. Hantu yang menyortir email vendor, supaya tidak ada verdict yang kelewat.</p>
+  </header>
+  <div class="stats" id="stats"></div>
+  <div id="list"></div>
+  <footer>HantuInbox — Kiroween 2026, kategori Frankenstein. Gmail read-only, tidak pernah mengubah mailbox kamu.</footer>
+</div>
+<script>
+const FALLBACK = [
+  { program:"Ticko", from:"security@ticko.market", subject:"Re: [Ticko Testnet] Unauthenticated account-scoped API…", verdict:"ack", rule:"ack-word", ticket:null, amount:null, deadline:null, note:"Laporan diterima, lagi direview tim security + product." },
+  { program:"VeSync", from:"datasecurity@vesync.com", subject:"RE: [Security Report] Mobile session token remains valid after logout", verdict:"duplicate", rule:"dup-word", ticket:"393", amount:null, deadline:null, note:"Duplikat laporan #393 tanggal 6 Nov. Hanya pelapor pertama yang dibayar." },
+  { program:"Survicate", from:"security@survicate.com", subject:"Re: Bug bounty report: unauthenticated file upload to S3", verdict:"duplicate", rule:"dup-word", ticket:null, amount:null, deadline:null, note:"Duplikat, pelapor pertama sudah dibayar." },
+  { program:"Brilliant Directories", from:"bounty@brilliantdirectories.com", subject:"Re: [Security] Frontend IDOR in Reviews Datatable widget", verdict:"ack", rule:"ack-word", ticket:"604355", amount:null, deadline:null, note:"Tiket #604355, triase menunggu." },
+  { program:"Brilliant Directories", from:"david@brilliantdirectories.com", subject:"[REPLAY] Watch AI Run Your Directory", verdict:"marketing", rule:"marketing-word", ticket:null, amount:null, deadline:null, note:"Email promosi, bukan balasan triase." }
+];
+const NOTE = { ack:"Laporan diterima, lagi direview.", duplicate:"Duplikat — tutup, jangan buang waktu.", reward:"Reward! Cek nominal dan cara klaim.", accepted:"Diterima. Tunggu kabar triager.", kyc_request:"Minta KYC sebelum bayaran cair.", needs_info:"Minta info tambahan.", rejected:"Ditolak.", marketing:"Email promosi, bukan balasan triase.", unknown:"Hantu belum paham. Cek manual." };
+const LABEL = { ack:"ACK", duplicate:"DUPLIKAT", reward:"REWARD", accepted:"DITERIMA", kyc_request:"MINTA KYC", needs_info:"BUTUH INFO", rejected:"DITOLAK", marketing:"PROMOSI", unknown:"BELUM PAHAM" };
+function render(DATA) {
+const stats = { total:DATA.length, dupe:DATA.filter(d=>d.verdict==="duplicate").length,
+  ack:DATA.filter(d=>d.verdict==="ack").length, action:DATA.filter(d=>["kyc_request","needs_info","reward"].includes(d.verdict)).length };
+document.getElementById("stats").innerHTML =
+  `<div class="stat"><b>${stats.total}</b><span>surat disortir</span></div>
+   <div class="stat"><b>${stats.dupe}</b><span>duplikat</span></div>
+   <div class="stat"><b>${stats.ack}</b><span>lagi direview</span></div>
+   <div class="stat"><b>${stats.action}</b><span>butuh aksimu</span></div>`;
+document.getElementById("list").innerHTML = DATA.map(d => `
+  <div class="card"><div class="top"><h2>${d.program}</h2><span class="badge ${d.verdict}">${LABEL[d.verdict] || d.verdict}</span></div>
+  <div class="from">${d.from || d.program} — ${d.subject}</div>
+  <div class="meta">${d.note || NOTE[d.verdict] || ""}${d.ticket ? ` <b>Tiket #${d.ticket}.</b>` : ""}${d.amount ? ` <b>${d.amount}.</b>` : ""} <i>Aturan: ${d.rule}</i></div></div>`).join("");
+}
+fetch("data.json").then(r => { if (!r.ok) throw new Error("no data"); return r.json(); })
+  .then(render).catch(() => render(FALLBACK));
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# never ignore .kiro — it is part of the Kiroween submission
+__pycache__/
+*.pyc
+.venv/
+.env
+credentials.json
+token.json
+*.log
+.auth-state.json

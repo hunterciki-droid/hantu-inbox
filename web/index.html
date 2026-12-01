@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HantuInbox — kotak surat berantu buat hunter</title>
+<title>HantuInbox — a haunted inbox for hunters</title>
 <style>
   :root { --bg:#0d0b1e; --card:#1a1633; --text:#f2efff; --muted:#a99fd6;
           --green:#3ddc97; --red:#ff6b6b; --amber:#ffc53d; --blue:#6bcBff; --violet:#b388ff; }
@@ -41,34 +41,34 @@
   <header>
     <div class="ghost"><div class="mouth"></div><div class="hem"></div></div>
     <h1>HantuInbox</h1>
-    <p class="sub">Kotak surat berantu buat bug bounty hunter. Hantu yang menyortir email vendor, supaya tidak ada verdict yang kelewat.</p>
+    <p class="sub">A haunted inbox for bug bounty hunters. The ghost sorts vendor mail, so no verdict is ever missed.</p>
   </header>
   <div class="stats" id="stats"></div>
   <div id="list"></div>
-  <footer>HantuInbox — Kiroween 2026, kategori Frankenstein. Gmail read-only, tidak pernah mengubah mailbox kamu.</footer>
+  <footer>HantuInbox — Kiroween 2026, Frankenstein category. Gmail read-only, it never changes your mailbox.</footer>
 </div>
 <script>
 const FALLBACK = [
-  { program:"Ticko", from:"security@ticko.market", subject:"Re: [Ticko Testnet] Unauthenticated account-scoped API…", verdict:"ack", rule:"ack-word", ticket:null, amount:null, deadline:null, note:"Laporan diterima, lagi direview tim security + product." },
-  { program:"VeSync", from:"datasecurity@vesync.com", subject:"RE: [Security Report] Mobile session token remains valid after logout", verdict:"duplicate", rule:"dup-word", ticket:"393", amount:null, deadline:null, note:"Duplikat laporan #393 tanggal 6 Nov. Hanya pelapor pertama yang dibayar." },
-  { program:"Survicate", from:"security@survicate.com", subject:"Re: Bug bounty report: unauthenticated file upload to S3", verdict:"duplicate", rule:"dup-word", ticket:null, amount:null, deadline:null, note:"Duplikat, pelapor pertama sudah dibayar." },
-  { program:"Brilliant Directories", from:"bounty@brilliantdirectories.com", subject:"Re: [Security] Frontend IDOR in Reviews Datatable widget", verdict:"ack", rule:"ack-word", ticket:"604355", amount:null, deadline:null, note:"Tiket #604355, triase menunggu." },
-  { program:"Brilliant Directories", from:"david@brilliantdirectories.com", subject:"[REPLAY] Watch AI Run Your Directory", verdict:"marketing", rule:"marketing-word", ticket:null, amount:null, deadline:null, note:"Email promosi, bukan balasan triase." }
+  { program:"Ticko", from:"security@ticko.market", subject:"Re: [Ticko Testnet] Unauthenticated account-scoped API…", verdict:"ack", rule:"ack-word", ticket:null, amount:null, deadline:null, note:"Report accepted, under review by the security + product team." },
+  { program:"VeSync", from:"datasecurity@vesync.com", subject:"RE: [Security Report] Mobile session token remains valid after logout", verdict:"duplicate", rule:"dup-word", ticket:"393", amount:null, deadline:null, note:"Duplicate of report #393 from 6 Nov. Only the first reporter gets paid." },
+  { program:"Survicate", from:"security@survicate.com", subject:"Re: Bug bounty report: unauthenticated file upload to S3", verdict:"duplicate", rule:"dup-word", ticket:null, amount:null, deadline:null, note:"Duplicate, the first reporter was already paid." },
+  { program:"Brilliant Directories", from:"bounty@brilliantdirectories.com", subject:"Re: [Security] Frontend IDOR in Reviews Datatable widget", verdict:"ack", rule:"ack-word", ticket:"604355", amount:null, deadline:null, note:"Ticket #604355, triage pending." },
+  { program:"Brilliant Directories", from:"david@brilliantdirectories.com", subject:"[REPLAY] Watch AI Run Your Directory", verdict:"marketing", rule:"marketing-word", ticket:null, amount:null, deadline:null, note:"Promo email, not a triage reply." }
 ];
-const NOTE = { ack:"Laporan diterima, lagi direview.", duplicate:"Duplikat — tutup, jangan buang waktu.", reward:"Reward! Cek nominal dan cara klaim.", accepted:"Diterima. Tunggu kabar triager.", kyc_request:"Minta KYC sebelum bayaran cair.", needs_info:"Minta info tambahan.", rejected:"Ditolak.", marketing:"Email promosi, bukan balasan triase.", unknown:"Hantu belum paham. Cek manual." };
-const LABEL = { ack:"ACK", duplicate:"DUPLIKAT", reward:"REWARD", accepted:"DITERIMA", kyc_request:"MINTA KYC", needs_info:"BUTUH INFO", rejected:"DITOLAK", marketing:"PROMOSI", unknown:"BELUM PAHAM" };
+const NOTE = { ack:"Report accepted, under review.", duplicate:"Duplicate — closed, don't waste time on it.", reward:"Reward! Check the amount and how to claim it.", accepted:"Accepted. Wait for the triager.", kyc_request:"KYC requested before the payout.", needs_info:"More info requested.", rejected:"Rejected.", marketing:"Promo email, not a triage reply.", unknown:"The ghost doesn't understand this one yet. Check manually." };
+const LABEL = { ack:"ACK", duplicate:"DUPLICATE", reward:"REWARD", accepted:"ACCEPTED", kyc_request:"KYC REQUESTED", needs_info:"NEEDS INFO", rejected:"REJECTED", marketing:"PROMO", unknown:"UNKNOWN" };
 function render(DATA) {
 const stats = { total:DATA.length, dupe:DATA.filter(d=>d.verdict==="duplicate").length,
   ack:DATA.filter(d=>d.verdict==="ack").length, action:DATA.filter(d=>["kyc_request","needs_info","reward"].includes(d.verdict)).length };
 document.getElementById("stats").innerHTML =
-  `<div class="stat"><b>${stats.total}</b><span>surat disortir</span></div>
-   <div class="stat"><b>${stats.dupe}</b><span>duplikat</span></div>
-   <div class="stat"><b>${stats.ack}</b><span>lagi direview</span></div>
-   <div class="stat"><b>${stats.action}</b><span>butuh aksimu</span></div>`;
+  `<div class="stat"><b>${stats.total}</b><span>letters sorted</span></div>
+   <div class="stat"><b>${stats.dupe}</b><span>duplicates</span></div>
+   <div class="stat"><b>${stats.ack}</b><span>under review</span></div>
+   <div class="stat"><b>${stats.action}</b><span>need your action</span></div>`;
 document.getElementById("list").innerHTML = DATA.map(d => `
   <div class="card"><div class="top"><h2>${d.program}</h2><span class="badge ${d.verdict}">${LABEL[d.verdict] || d.verdict}</span></div>
   <div class="from">${d.from || d.program} — ${d.subject}</div>
-  <div class="meta">${d.note || NOTE[d.verdict] || ""}${d.ticket ? ` <b>Tiket #${d.ticket}.</b>` : ""}${d.amount ? ` <b>${d.amount}.</b>` : ""} <i>Aturan: ${d.rule}</i></div></div>`).join("");
+  <div class="meta">${d.note || NOTE[d.verdict] || ""}${d.ticket ? ` <b>Ticket #${d.ticket}.</b>` : ""}${d.amount ? ` <b>${d.amount}.</b>` : ""} <i>Rule: ${d.rule}</i></div></div>`).join("");
 }
 fetch("data.json").then(r => { if (!r.ok) throw new Error("no data"); return r.json(); })
   .then(render).catch(() => render(FALLBACK));

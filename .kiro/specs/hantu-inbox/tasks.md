@@ -5,7 +5,7 @@
 - [x] Fixtures from real vendor emails + `tests/test_triage.py` (all green)
 - [x] Telegram digest formatter (`app/digest.py`, ghost voice)
 - [x] Web dashboard (`web/index.html`, static, haunted theme)
-- [x] Gmail live mode (`app/gmail_client.py`, read-only OAuth) + `app/run.py` (kode selesai, `--demo` jalan end-to-end; live run butuh `credentials.json` dari user)
+- [x] Gmail live mode (`app/gmail_client.py`, read-only OAuth) + `app/run.py` (code done, `--demo` runs end-to-end; live run needs `credentials.json` from the user)
 - [ ] Deploy dashboard publicly (static host) + working app URL
 - [ ] Demo video (<3 min, YouTube public) — script + recording
 - [ ] Devpost submission: description, Kiro write-up, category Frankenstein

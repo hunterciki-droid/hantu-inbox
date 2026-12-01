@@ -75,7 +75,7 @@ def main() -> int:
     today = datetime.now().strftime("%A, %d %b %Y")
     print(format_digest(results, today))
     WEB_DATA.write_text(json.dumps(results, indent=2, ensure_ascii=False))
-    print(f"\nDashboard data: {WEB_DATA} ({len(results)} surat)")
+    print(f"\nDashboard data: {WEB_DATA} ({len(results)} emails)")
     return 0
 
 

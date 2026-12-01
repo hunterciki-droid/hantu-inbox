@@ -5,36 +5,36 @@ duplicates, celebrates rewards, and nags about KYC deadlines.
 """
 
 VERDICT_LINES = {
-    "duplicate": "Boo, keduluan orang. {program} bilang laporan ini duplikat.",
-    "kyc_request": "Hantu nagih: {program} minta KYC sebelum bayaran cair.",
-    "reward": "Hore, hantu pesta! {program} kasih bounty {amount}.",
-    "accepted": "{program} terima laporanmu. Tinggal tunggu kabar bayaran.",
-    "needs_info": "{program} minta info tambahan. Balas sebelum mereka lupa.",
-    "ack": "{program} terima laporanmu, lagi direview.",
-    "rejected": "{program} menolak laporan ini.",
-    "marketing": "{program} cuma kirim promosi. Hantu buang ke laci.",
-    "unknown": "Surat aneh dari {program}, hantu belum paham. Cek manual.",
+    "duplicate": "Boo, someone beat you to it. {program} says this report is a duplicate.",
+    "kyc_request": "The ghost nags: {program} wants KYC before the payout clears.",
+    "reward": "Hooray, ghost party! {program} awarded a bounty of {amount}.",
+    "accepted": "{program} accepted your report. Now wait for payout news.",
+    "needs_info": "{program} wants more info. Reply before they forget.",
+    "ack": "{program} received your report, it's under review.",
+    "rejected": "{program} rejected this report.",
+    "marketing": "{program} just sent a promo. The ghost tosses it in the drawer.",
+    "unknown": "Weird letter from {program}, the ghost doesn't get it yet. Check manually.",
 }
 
 ACTIONS = {
-    "duplicate": "Tutup, jangan buang waktu.",
-    "kyc_request": "KYC sekarang, tenggat {deadline}.",
-    "reward": "Cek dompet, lalu rayakan.",
-    "accepted": "Tunggu kabar triager.",
-    "needs_info": "Balas dengan info yang diminta.",
-    "ack": "Tunggu kabar triager.",
-    "rejected": "Catat alasannya, lanjut hunting.",
-    "marketing": "Abaikan.",
-    "unknown": "Baca manual.",
+    "duplicate": "Close it, don't waste time.",
+    "kyc_request": "Do KYC now, deadline {deadline}.",
+    "reward": "Check your wallet, then celebrate.",
+    "accepted": "Wait for the triager.",
+    "needs_info": "Reply with the info requested.",
+    "ack": "Wait for the triager.",
+    "rejected": "Note the reason, keep hunting.",
+    "marketing": "Ignore.",
+    "unknown": "Read it manually.",
 }
 
 
 def format_digest(results, date_label: str) -> str:
     """results: list of triage dicts. Returns one Telegram message."""
-    lines = [f"HantuInbox melayang masuk — {date_label}."]
+    lines = [f"HantuInbox floats in — {date_label}."]
     new = [r for r in results if r["verdict"] not in ("marketing",)]
     if not new:
-        lines.append("Tidak ada surat penting. Hantu kembali tidur.")
+        lines.append("No important mail. The ghost goes back to sleep.")
         return "\n".join(lines)
     for r in new:
         verdict = r["verdict"]
@@ -45,8 +45,8 @@ def format_digest(results, date_label: str) -> str:
             action = action.format(deadline=r.get("deadline") or "segera")
         extra = ""
         if r.get("ticket"):
-            extra = f" Tiket #{r['ticket']}."
+            extra = f" Ticket #{r['ticket']}."
         if r.get("amount") and verdict not in ("reward",):
-            extra += f" Nominal {r['amount']}."
+            extra += f" Amount {r['amount']}."
         lines.append(f"• {line}{extra} {action}")
     return "\n".join(lines)
